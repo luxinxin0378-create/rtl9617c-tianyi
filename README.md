@@ -13,6 +13,13 @@
 
 > 这 4 个机型是 crysister 源码独有的（lyq1996 主仓库没有）。ASIC 版和标准版 DTS 不同，**固件不通用**，请勿刷错。
 
+## 内置插件
+
+- **RTL9617C 专属**：PON/ONU 管理、PE 协处理器看板、智能硬件流控 v2（含 VPN 硬件加速、流量镜像、防火墙）、Wi-Fi 6 WFO、FTTR
+- **代理界面**：`luci-app-passwall` + `luci-app-openclash` 的 **LuCI 界面已内置**
+
+> **注意**：为控制体积，PassWall / OpenClash 的**代理核心（xray、sing-box、clash 等）均未编译进固件**。刷机后需在插件里自行下载/上传核心，否则无法科学上网。这样做固件体积能小 20–40 MB。
+
 ## 怎么编译
 
 1. 打开本仓库 **Actions** → 左侧选 **Build RTL9617C 天邑固件**。
