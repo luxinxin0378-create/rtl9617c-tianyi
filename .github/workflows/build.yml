@@ -1,4 +1,5 @@
 name: Build RTL9617C 天邑固件
+# 2026-12-08: 重新编译以纳入上游 stability/lock 修复
 
 # 云端拉取 crysister/rtl9617c-immortalwrt 源码，缓存工具链与 dl，
 # 四个友华机型用 matrix 并行编译，固件按机型滚动发布到 Release。
