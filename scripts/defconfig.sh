@@ -49,6 +49,16 @@ else
   echo "代理核心校验通过：passwall/openclash 均未编译核心（用户自行下载）"
 fi
 
+# 天邑专用：FTTR 面板
+grep -q "^CONFIG_PACKAGE_luci-app-fttr=y" .config || \
+  echo "::warning::luci-app-fttr 未启用"
+
+# 确认 RTL9617C 专用界面插件已启用
+for p in luci-app-rtl9617c-pe luci-app-rtl9617c-pon luci-app-rtl9617c-fxs; do
+  grep -q "^CONFIG_PACKAGE_${p}=y" .config || \
+    echo "::warning::${p} 未启用（检查 rtl9617c feed 是否索引）"
+done
+
 # 确认 QoS v2 面板与 DPI 引擎已启用
 for p in luci-app-rtl9617c-qos-v2 luci-i18n-rtl9617c-qos-v2-zh-cn; do
   grep -q "^CONFIG_PACKAGE_${p}=y" .config || \
