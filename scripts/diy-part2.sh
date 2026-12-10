@@ -3,7 +3,8 @@
 # diy-part2.sh —— 默认值定制
 #   1) 时区 CST-8 / Asia/Shanghai（含升级保留配置的 uci-defaults）
 #   2) 5G WiFi：CN / auto / HE160（不支持 160MHz 时回落）
-#   3) 固件版本追加作者与构建时间
+#   3) LuCI 默认语言设为简体中文（zh-cn）
+   4) 固件版本追加作者与构建时间
 #
 # 运行目录：上游源码根目录；时机：.config 已写入、make defconfig 之前。
 # 写入 .config 的 CONFIG_PACKAGE_* 会由随后的 defconfig 展开。
@@ -47,6 +48,18 @@ exit 0
 EOF
 chmod +x files/etc/uci-defaults/99-timezone-cn
 echo "✅ uci-defaults 时区脚本已写入"
+
+# 语言：首次开机把 LuCI 默认语言设为简体中文（保留配置升级也生效）
+cat > files/etc/uci-defaults/95-language-cn <<'EOF'
+#!/bin/sh
+# 确保 luci core 段存在（首次开机配置可能未生成）
+uci -q get luci.@core[0].lang >/dev/null 2>&1 || uci -q add luci core
+uci -q set luci.@core[0].lang='zh-cn'
+uci -q commit luci
+exit 0
+EOF
+chmod +x files/etc/uci-defaults/95-language-cn
+echo "✅ uci-defaults 默认语言 -> zh-cn"
 
 # 时区数据库与无线工具（供 LuCI 与运行期能力检测使用）
 if [ -f .config ]; then
