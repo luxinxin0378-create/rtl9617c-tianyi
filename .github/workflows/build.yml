@@ -235,15 +235,9 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: Pull plugins (diy-part1.sh)
+      - name: Index local QModem feed
         run: |
           cd "$CACHE_ROOT"
-          bash "$GITHUB_WORKSPACE/scripts/diy-part1.sh"
-
-      - name: Index local feeds (QModem / ddnsto)
-        run: |
-          cd "$CACHE_ROOT"
-          # QModem：application/qmodem 子目录结构
           QDIR="package/custom/qmodem-feed"
           if [ -d "$QDIR/application/qmodem" ]; then
             echo "src-link qmodem-local $(pwd)/$QDIR" >> feeds.conf.default
@@ -253,16 +247,11 @@ jobs:
           else
             echo "::warning::QModem 源码不存在，跳过索引"
           fi
-          # ddnsto：ddnsto + luci-app-ddnsto 两个包
-          DDIR="package/custom/ddnsto-feed"
-          if [ -f "$DDIR/ddnsto/Makefile" ]; then
-            echo "src-link ddnsto-local $(pwd)/$DDIR" >> feeds.conf.default
-            ./scripts/feeds update ddnsto-local
-            ./scripts/feeds install -a -p ddnsto-local
-            echo "✅ ddnsto feed 已索引"
-          else
-            echo "::warning::ddnsto 源码不存在，跳过索引"
-          fi
+
+      - name: Pull plugins (diy-part1.sh)
+        run: |
+          cd "$CACHE_ROOT"
+          bash "$GITHUB_WORKSPACE/scripts/diy-part1.sh"
 
       - name: Load configuration
         env:
