@@ -49,6 +49,12 @@ else
   echo "代理核心校验通过：passwall/openclash 均未编译核心（用户自行下载）"
 fi
 
+# 确认 ddns-go / adguardhome / ddnsto 已启用
+for p in luci-app-ddns-go luci-app-adguardhome luci-app-ddnsto; do
+  grep -q "^CONFIG_PACKAGE_${p}=y" .config || \
+    echo "::warning::${p} 未启用（检查源码源/包名是否正确）"
+done
+
 # 确认两个界面包本身已启用
 grep -q '^CONFIG_PACKAGE_luci-app-passwall=y' .config || \
   echo "::warning::luci-app-passwall 界面未启用"

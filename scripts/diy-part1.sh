@@ -72,6 +72,19 @@ done <<EOF
 $PLUGINS
 EOF
 
+# ---- ddnsto：主程序 + LuCI 界面，整个仓库作为 feed 拉取 ----
+DDNSTO_DIR="$PKG_DIR/ddnsto-feed"
+if [ ! -f "$DDNSTO_DIR/ddnsto/Makefile" ]; then
+  rm -rf "$DDNSTO_DIR"
+  if git clone --depth 1 -b main https://github.com/linkease/ddnsto-openwrt.git "$DDNSTO_DIR" >/dev/null 2>&1; then
+    echo "✅ ddnsto feed -> $DDNSTO_DIR"
+  else
+    echo "::warning::ddnsto 拉取失败，跳过"
+  fi
+else
+  echo "跳过 ddnsto：已存在"
+fi
+
 # ---- QModem：整个仓库作为 feed 拉取（多包子目录结构）----
 QMODEM_DIR="$PKG_DIR/qmodem-feed"
 if [ ! -d "$QMODEM_DIR/application/qmodem" ]; then
@@ -85,4 +98,4 @@ else
   echo "跳过 qmodem：已存在"
 fi
 
-echo "diy-part1.sh 完成（passwall / openclash 界面 + QModem feed）"
+echo "diy-part1.sh 完成（passwall / openclash 界面 + QModem + ddnsto feed）"
