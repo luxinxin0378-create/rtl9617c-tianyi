@@ -85,6 +85,20 @@ else
   echo "跳过 ddnsto：已存在"
 fi
 
+# ---- 修正 ddnsto 二进制下载源 ----
+# 上游 Makefile 用 firmware.koolshare.cn 的 0.3.0 包，该源已 403/下架，
+# 官方镜像又没有这个第三方包，导致 make download 全部 404 后中断编译。
+# 改用 koolcenter 新域名的 0.3.1 包（含 ddnsto.aarch64，sha256 已核对）。
+DDNSTO_MK="$DDNSTO_DIR/ddnsto/Makefile"
+if [ -f "$DDNSTO_MK" ]; then
+  sed -i 's/^PKG_VERSION:=.*/PKG_VERSION:=0.3.1/' "$DDNSTO_MK"
+  sed -i 's|^PKG_SOURCE_URL:=.*|PKG_SOURCE_URL:=https://fw.koolcenter.com/binary/ddnsto/|' "$DDNSTO_MK"
+  sed -i 's/^PKG_HASH:=.*/PKG_HASH:=2f066540cad16e1ccdaad626937578bfb5c1a13479bd54f36373c479eb4b02d6/' "$DDNSTO_MK"
+  echo "✅ ddnsto 源已修正 -> 0.3.1 @ fw.koolcenter.com"
+else
+  echo "::warning::未找到 ddnsto Makefile，无法修正下载源"
+fi
+
 # ---- QModem：整个仓库作为 feed 拉取（多包子目录结构）----
 QMODEM_DIR="$PKG_DIR/qmodem-feed"
 if [ ! -d "$QMODEM_DIR/application/qmodem" ]; then
