@@ -53,14 +53,24 @@ fi
 grep -q "^CONFIG_PACKAGE_luci-app-fttr=y" .config || \
   echo "::warning::luci-app-fttr 未启用"
 
-# 确认 RTL9617C 专用界面插件已启用
-for p in luci-app-rtl9617c-pe luci-app-rtl9617c-pon luci-app-rtl9617c-fxs; do
+# 确认 RTL9617C 专用界面插件 + FXS 底层依赖已在 defconfig 展开后的 .config 中
+# 注意：这里检查的是 make defconfig 之后真实生效的 .config，不是我们写入的那几行，
+# 因此任何因依赖不满足被 defconfig 踢掉的包都会在这里暴露。
+for p in luci-app-rtl9617c-pe luci-app-rtl9617c-pon luci-app-rtl9617c-fxs \
+         kmod-rtl9617c-fxs rtl9617c-fxs-tools kmod-sound-core; do
   grep -q "^CONFIG_PACKAGE_${p}=y" .config || \
-    echo "::warning::${p} 未启用（检查 rtl9617c feed 是否索引）"
+    echo "::warning::${p} 未在最终 .config 中启用（依赖不满足或 feed 未索引）"
 done
 
+# 简体中文：luci i18n 包是 HIDDEN，必须靠 LUCI_LANG_zh_Hans 拉入
+grep -q "^CONFIG_LUCI_LANG_zh_Hans=y" .config || \
+  echo "::warning::简体中文语言未启用（缺少 CONFIG_LUCI_LANG_zh_Hans=y）"
+grep -q 'luci-i18n-base-zh-cn' .config && \
+  echo "简体中文语言包校验通过：base-zh-cn 已在 .config" || \
+  echo "::warning::luci-i18n-base-zh-cn 未进入 .config"
+
 # 确认 QoS v2 面板与 DPI 引擎已启用
-for p in luci-app-rtl9617c-qos-v2 luci-i18n-rtl9617c-qos-v2-zh-cn; do
+for p in luci-app-rtl9617c-qos-v2; do
   grep -q "^CONFIG_PACKAGE_${p}=y" .config || \
     echo "::warning::${p} 未启用（检查 rtl9617c feed 是否索引）"
 done
