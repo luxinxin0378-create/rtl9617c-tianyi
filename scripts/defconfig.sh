@@ -88,3 +88,7 @@ grep -q '^CONFIG_PACKAGE_luci-app-passwall=y' .config || \
   echo "::warning::luci-app-passwall 界面未启用"
 grep -q '^CONFIG_PACKAGE_luci-app-openclash=y' .config || \
   echo "::warning::luci-app-openclash 界面未启用"
+
+# 确认 autocore（概览页 CPU 频率/温度）已启用
+grep -q '^CONFIG_PACKAGE_autocore=y' .config || \
+  echo "::warning::autocore 未启用（概览页将不显示 CPU 频率/温度）"
