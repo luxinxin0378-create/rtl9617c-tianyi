@@ -4,7 +4,7 @@
 #   1) 时区 CST-8 / Asia/Shanghai（含升级保留配置的 uci-defaults）
 #   2) 5G WiFi：CN / auto / HE160（不支持 160MHz 时回落）
 #   3) LuCI 默认语言设为简体中文（zh-cn）
-   4) 固件版本追加作者与构建时间
+#   4) 固件版本追加作者与构建时间
 #
 # 运行目录：上游源码根目录；时机：.config 已写入、make defconfig 之前。
 # 写入 .config 的 CONFIG_PACKAGE_* 会由随后的 defconfig 展开。
