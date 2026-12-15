@@ -51,7 +51,13 @@ scripts/defconfig.sh           # defconfig 并校验机型唯一
 scripts/diy-part2.sh           # 时区/5G WiFi/版本标记定制
 configs/common.config          # 通用配置
 configs/<profile>.config       # 各机型配置
+configs/ucode/mac80211.uc      # 无线生成器（SSID 按机型固化）
 ```
+
+## 已固化修复（无开机脚本）
+
+- **全部机型**：默认 Wi-Fi SSID 按机型命名（`TYFZA1-2.5G_2.4G`/`_5G`、`TYFZA1-4GE-ASIC_5G` 等），国家码 CN；编译期固化 `mac80211.uc` 实现，无开机脚本。
+- 天邑未固化 `/etc/config/system`，`01_leds` 正常生成网口灯 trigger，无网口灯缺失问题。
 
 ## 刷机提醒
 

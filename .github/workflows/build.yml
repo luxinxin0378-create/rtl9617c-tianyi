@@ -175,6 +175,7 @@ jobs:
           # build_dir 缓存键：源码 commit + 机型 + 配置内容 hash（配置变则缓存自动失效）
           CFG_HASH=$(cat "$GITHUB_WORKSPACE/configs/common.config" \
             "$GITHUB_WORKSPACE/configs/${{ matrix.profile }}.config" \
+            "$GITHUB_WORKSPACE/configs/ucode/mac80211.uc" \
             "$GITHUB_WORKSPACE/scripts/diy-part1.sh" \
             "$GITHUB_WORKSPACE/scripts/diy-part2.sh" 2>/dev/null | sha256sum | cut -c1-10)
           BD_KEY="rtl9617c-${SOURCE_SLUG}-builddir-${SAFE_REF}-${COMMIT}-${{ matrix.key }}-${CFG_HASH}"
@@ -269,6 +270,31 @@ jobs:
         run: |
           cd "$CACHE_ROOT"
           bash "$GITHUB_WORKSPACE/scripts/diy-part2.sh"
+
+      - name: Install fixed config files (static, no scripts/patches)
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          cd "$CACHE_ROOT"
+          # 无线配置生成器：默认 SSID 按机型命名 + 2.4G/5G 区分 + 国家码 CN（完整文件固化）
+          UC="package/network/config/wifi-scripts/files/lib/wifi/mac80211.uc"
+          SRC_UC="$GITHUB_WORKSPACE/configs/ucode/mac80211.uc"
+          case "$PROFILE" in
+            tianyi_tyfza1_2p5g)       MODEL_SSID="TYFZA1-2.5G" ;;
+            tianyi_tyfza1_4ge)        MODEL_SSID="TYFZA1-4GE" ;;
+            tianyi_tyfza1_2p5g_asic)  MODEL_SSID="TYFZA1-2.5G-ASIC" ;;
+            tianyi_tyfza1_4ge_asic)   MODEL_SSID="TYFZA1-4GE-ASIC" ;;
+            *)                        MODEL_SSID="ImmortalWrt" ;;
+          esac
+          if [ -f "$SRC_UC" ] && [ -f "$UC" ]; then
+            cp -f "$SRC_UC" "$UC"
+            sed -i "s/__MODEL_SSID__/${MODEL_SSID}/g" "$UC"
+            grep -q '__MODEL_SSID__' "$UC" && { echo "::error::SSID 机型占位符未替换"; exit 1; }
+            grep -qF "let model_ssid = \"${MODEL_SSID}\";" "$UC" || { echo "::error::SSID 机型名未固化: ${MODEL_SSID}"; exit 1; }
+            echo "✅ mac80211.uc 已固化（SSID=${MODEL_SSID}_2.4G/_5G，国家码 CN）"
+          else
+            echo "::error::未找到 $UC 或固化文件 $SRC_UC"; exit 1
+          fi
 
       - name: Validate configuration
         run: |
