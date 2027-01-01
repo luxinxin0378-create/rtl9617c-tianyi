@@ -255,9 +255,9 @@ jobs:
           cd "$CACHE_ROOT"
           QDIR="package/custom/qmodem-feed"
           if [ -d "$QDIR/application/qmodem" ]; then
-            echo "src-link qmodem-local $(pwd)/$QDIR" >> feeds.conf.default
-            ./scripts/feeds update qmodem-local
-            ./scripts/feeds install -a -p qmodem-local
+            echo "src-link qmodem_local $(pwd)/$QDIR" >> feeds.conf.default
+            ./scripts/feeds update qmodem_local
+            ./scripts/feeds install -a -p qmodem_local
             echo "✅ QModem feed 已索引"
           else
             echo "::warning::QModem 源码不存在，跳过索引"
